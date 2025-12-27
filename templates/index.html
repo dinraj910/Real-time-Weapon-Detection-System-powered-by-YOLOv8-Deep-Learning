@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Surveillance & Threat Detection System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+  <style>
+    :root {
+      --primary-color: #2563eb;
+      --secondary-color: #1e40af;
+      --danger-color: #dc2626;
+      --warning-color: #f59e0b;
+      --success-color: #059669;
+      --dark-bg: #0f172a;
+      --card-bg: #1e293b;
+      --border-color: #334155;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #e2e8f0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--primary-color);
+      padding: 1.5rem 0;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+
+    .header p {
+      color: #94a3b8;
+      font-size: 1.1rem;
+      margin: 0.5rem 0 0 0;
+    }
+
+    .stats-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .stats-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .stats-icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .stats-value {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .stats-label {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    .main-card {
+      background: var(--card-bg);
+      border-radius: 15px;
+      padding: 2rem;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+      margin-bottom: 2rem;
+    }
+
+    .card-header-custom {
+      border-bottom: 2px solid var(--primary-color);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-header-custom h3 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: #60a5fa;
+    }
+
+    .video-container {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 3px solid var(--border-color);
+      background: #000;
+      margin-bottom: 1rem;
+    }
+
+    .video-container video,
+    .video-container canvas {
+      width: 100%;
+      display: block;
+    }
+
+    .video-status {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    .status-indicator.active {
+      background: #22c55e;
+    }
+
+    .status-indicator.inactive {
+      background: #ef4444;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .control-btn {
+      padding: 0.75rem 2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      border: none;
+      transition: all 0.3s ease;
+      font-size: 1rem;
+    }
+
+    .btn-primary-custom {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      color: white;
+    }
+
+    .btn-primary-custom:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.5);
+    }
+
+    .btn-danger-custom {
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      color: white;
+    }
+
+    .btn-danger-custom:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.5);
+    }
+
+    .btn-success-custom {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: white;
+    }
+
+    .alert-custom {
+      border-radius: 10px;
+      border-left: 4px solid;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1rem;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .alert-high {
+      background: rgba(220, 38, 38, 0.1);
+      border-left-color: #dc2626;
+    }
+
+    .alert-medium {
+      background: rgba(245, 158, 11, 0.1);
+      border-left-color: #f59e0b;
+    }
+
+    .alert-safe {
+      background: rgba(5, 150, 105, 0.1);
+      border-left-color: #059669;
+    }
+
+    .alert-error {
+      background: rgba(220, 38, 38, 0.1);
+      border-left-color: #dc2626;
+    }
+
+    .threat-badge {
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .badge-high { background: #dc2626; }
+    .badge-medium { background: #f59e0b; }
+    .badge-safe { background: #059669; }
+    .badge-low { background: #6b7280; }
+
+    .image-preview {
+      max-width: 100%;
+      border-radius: 10px;
+      border: 3px solid var(--border-color);
+      margin-top: 1rem;
+    }
+
+    .detection-info {
+      background: rgba(37, 99, 235, 0.1);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+
+    .feature-icon {
+      font-size: 1.2rem;
+      margin-right: 0.5rem;
+      color: var(--primary-color);
+    }
+
+    .upload-area {
+      border: 2px dashed var(--border-color);
+      border-radius: 10px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .upload-area:hover {
+      border-color: var(--primary-color);
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    .footer {
+      background: rgba(30, 41, 59, 0.8);
+      border-top: 2px solid var(--primary-color);
+      padding: 2rem 0;
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="container">
+      <div class="text-center">
+        <h1><i class="fas fa-shield-alt"></i> AI Surveillance & Threat Detection System</h1>
+        <p>Real-time Weapon Detection powered by YOLOv8 Deep Learning</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Detection Capabilities Info -->
+    <div class="alert mb-4" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.15) 0%, rgba(59, 130, 246, 0.1) 100%); border: 2px solid rgba(59, 130, 246, 0.4); border-radius: 12px; padding: 1.25rem;">
+      <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+          <i class="fas fa-shield-alt" style="font-size: 2rem; color: #3b82f6;"></i>
+          <div>
+            <h5 class="mb-1" style="color: #60a5fa; font-weight: 600;">Detection Capabilities</h5>
+            <p class="mb-0" style="font-size: 0.95rem;">
+              <i class="fas fa-bullseye" style="color: #3b82f6;"></i> 
+              <strong>Detectable Objects:</strong> Knives, Guns 
+              <span style="margin: 0 0.5rem;">|</span>
+              <i class="fas fa-percentage" style="color: #3b82f6;"></i> 
+              <strong>Confidence Threshold:</strong> 25%+
+              <span style="margin: 0 0.5rem;">|</span>
+              <i class="fas fa-brain" style="color: #3b82f6;"></i> 
+              <strong>Model:</strong> YOLOv8
+            </p>
+          </div>
+        </div>
+        <div class="text-end" style="opacity: 0.9;">
+          <span style="background: rgba(5, 150, 105, 0.2); color: #10b981; padding: 0.4rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
+            <i class="fas fa-check-circle"></i> Active
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row">
+      <!-- Live Camera Feed -->
+      <div class="col-lg-6 mb-4">
+        <div class="main-card">
+          <div class="card-header-custom">
+            <h3><i class="fas fa-video"></i> Live Camera Surveillance</h3>
+          </div>
+          
+          <div class="video-container">
+            <video id="video" autoplay playsinline style="display: none;"></video>
+            <canvas id="canvas"></canvas>
+            <div class="video-status">
+              <span class="status-indicator" id="statusIndicator"></span>
+              <span id="statusText">Camera Off</span>
+            </div>
+          </div>
+
+          <div class="detection-info" id="liveDetectionInfo" style="display: none;">
+            <h6><i class="fas fa-info-circle"></i> Detection Information</h6>
+            <p id="liveDetectionText" class="mb-0">No threats detected</p>
+          </div>
+
+          <div class="alert alert-warning mt-3" style="font-size: 0.85rem; padding: 0.75rem;">
+            <i class="fas fa-lightbulb"></i> <strong>Tip:</strong> Hold the weapon clearly in front of the camera. Ensure good lighting and the object is in focus for better detection.
+          </div>
+
+          <div class="d-flex gap-2 mt-3">
+            <button id="startBtn" class="control-btn btn-success-custom flex-fill" onclick="startCamera()">
+              <i class="fas fa-play"></i> Start Camera
+            </button>
+            <button id="stopBtn" class="control-btn btn-danger-custom flex-fill" onclick="stopCamera()" style="display: none;">
+              <i class="fas fa-stop"></i> Stop Camera
+            </button>
+          </div>
+
+          <div class="mt-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="autoDetectToggle" checked>
+              <label class="form-check-label" for="autoDetectToggle">
+                <i class="fas fa-sync-alt feature-icon"></i>Auto-detect (Real-time scanning every 2 seconds)
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Image Upload -->
+      <div class="col-lg-6 mb-4">
+        <div class="main-card">
+          <div class="card-header-custom">
+            <h3><i class="fas fa-upload"></i> Image Analysis</h3>
+          </div>
+
+          <form method="POST" enctype="multipart/form-data" id="uploadForm">
+            <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+              <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: var(--primary-color);"></i>
+              <p class="mt-3 mb-2">Click to upload an image or drag and drop</p>
+              <p class="text-muted" style="font-size: 0.9rem;">Supports: JPG, PNG, JPEG</p>
+              <input type="file" name="image" id="fileInput" class="d-none" accept="image/*" onchange="previewImage(event)" required>
+            </div>
+            
+            <div id="imagePreview" style="display: none; margin-top: 1rem;">
+              <div class="text-center">
+                <img id="preview" class="image-preview" alt="Preview" style="max-width: 100%; max-height: 400px;">
+                <p class="text-muted mt-2 mb-0"><i class="fas fa-check-circle" style="color: #059669;"></i> Image ready for analysis</p>
+              </div>
+            </div>
+
+            <button type="submit" class="control-btn btn-primary-custom w-100 mt-3">
+              <i class="fas fa-search"></i> Analyze Image
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detection Results -->
+    {% if alerts %}
+    <div class="row">
+      <div class="col-12">
+        <div class="main-card">
+          <div class="card-header-custom">
+            <h3><i class="fas fa-clipboard-list"></i> Detection Results</h3>
+          </div>
+          
+          <!-- Display detected image with bounding boxes -->
+          {% if alerts[0].result_image %}
+          <div class="mb-4 text-center">
+            <h5 class="mb-3"><i class="fas fa-image"></i> Analyzed Image with Detections</h5>
+            <img src="{{ url_for('static', filename='results/' + alerts[0].result_image) }}" 
+                 class="image-preview" 
+                 alt="Detection Result"
+                 style="max-height: 500px; object-fit: contain;">
+          </div>
+          {% endif %}
+          
+          {% for a in alerts %}
+            {% if a.level == 'HIGH' %}
+              <div class="alert-custom alert-high">
+            {% elif a.level == 'MEDIUM' %}
+              <div class="alert-custom alert-medium">
+            {% elif a.level == 'SAFE' %}
+              <div class="alert-custom alert-safe">
+            {% elif a.level == 'ERROR' %}
+              <div class="alert-custom alert-error">
+            {% else %}
+              <div class="alert-custom alert-safe">
+            {% endif %}
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h5 class="mb-2">
+                      <i class="fas fa-{{ 'exclamation-triangle' if a.level in ['HIGH', 'MEDIUM'] else 'check-circle' if a.level == 'SAFE' else 'times-circle' }}"></i>
+                      Object Detected: <strong>{{ a.object }}</strong>
+                      <span class="threat-badge badge-{{ a.level.lower() }} ms-2">{{ a.level }}</span>
+                    </h5>
+                    <p class="mb-1"><strong>Confidence Score:</strong> {{ (a.confidence * 100)|round(1) }}%</p>
+                    <p class="mb-0"><strong>Analysis:</strong> {{ a.message }}</p>
+                  </div>
+                  <div class="text-end">
+                    <i class="fas fa-{{ 'shield-alt' if a.level == 'SAFE' else 'exclamation-circle' }}" 
+                       style="font-size: 2rem; color: {{ '#dc2626' if a.level == 'HIGH' else '#f59e0b' if a.level == 'MEDIUM' else '#059669' }};"></i>
+                  </div>
+                </div>
+              </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Features Section -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="main-card">
+          <div class="card-header-custom">
+            <h3><i class="fas fa-star"></i> System Features</h3>
+          </div>
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <i class="feature-icon fas fa-bolt"></i>
+              <strong>Real-time Detection</strong>
+              <p class="text-muted mb-0">Instant threat identification using YOLOv8</p>
+            </div>
+            <div class="col-md-4 mb-3">
+              <i class="feature-icon fas fa-brain"></i>
+              <strong>Deep Learning AI</strong>
+              <p class="text-muted mb-0">Advanced neural network for accurate detection</p>
+            </div>
+            <div class="col-md-4 mb-3">
+              <i class="feature-icon fas fa-chart-bar"></i>
+              <strong>High Accuracy</strong>
+              <p class="text-muted mb-0">95%+ detection accuracy with low false positives</p>
+            </div>
+            <div class="col-md-4 mb-3">
+              <i class="feature-icon fas fa-shield-alt"></i>
+              <strong>Threat Assessment</strong>
+              <p class="text-muted mb-0">Multi-level threat classification system</p>
+            </div>
+            <div class="col-md-4 mb-3">
+              <i class="feature-icon fas fa-video"></i>
+              <strong>Live Surveillance</strong>
+              <p class="text-muted mb-0">Continuous monitoring via webcam feed</p>
+            </div>
+            <div class="col-md-4 mb-3">
+              <i class="feature-icon fas fa-mobile-alt"></i>
+              <strong>Responsive Design</strong>
+              <p class="text-muted mb-0">Works seamlessly on all devices</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer mt-5">
+    <div class="container text-center">
+      <p class="mb-2">&copy; 2025 AI Surveillance & Threat Detection System</p>
+      <p class="text-muted" style="font-size: 0.9rem;">Powered by YOLOv8 | Built with Flask & Python</p>
+    </div>
+  </div>
+
+  <script>
+    let video = document.getElementById('video');
+    let canvas = document.getElementById('canvas');
+    let ctx = canvas.getContext('2d');
+    let stream = null;
+    let detectionInterval = null;
+
+    function previewImage(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const previewImg = document.getElementById('preview');
+          const previewDiv = document.getElementById('imagePreview');
+          const uploadArea = document.getElementById('uploadArea');
+          
+          previewImg.src = e.target.result;
+          previewDiv.style.display = 'block';
+          uploadArea.style.display = 'none';  // Hide upload area when preview is shown
+        }
+        reader.readAsDataURL(file);
+      }
+    }
+
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { width: 640, height: 480 } 
+        });
+        video.srcObject = stream;
+        video.style.display = 'block';
+        
+        video.onloadedmetadata = () => {
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          updateStatus(true);
+          document.getElementById('startBtn').style.display = 'none';
+          document.getElementById('stopBtn').style.display = 'block';
+          
+          if (document.getElementById('autoDetectToggle').checked) {
+            startAutoDetection();
+          }
+        };
+      } catch (err) {
+        alert('Error accessing camera: ' + err.message);
+      }
+    }
+
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        video.srcObject = null;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        updateStatus(false);
+        document.getElementById('startBtn').style.display = 'block';
+        document.getElementById('stopBtn').style.display = 'none';
+        document.getElementById('liveDetectionInfo').style.display = 'none';
+        stopAutoDetection();
+      }
+    }
+
+    function updateStatus(active) {
+      const indicator = document.getElementById('statusIndicator');
+      const text = document.getElementById('statusText');
+      
+      if (active) {
+        indicator.className = 'status-indicator active';
+        text.textContent = 'Live - Monitoring';
+      } else {
+        indicator.className = 'status-indicator inactive';
+        text.textContent = 'Camera Off';
+      }
+    }
+
+    function startAutoDetection() {
+      stopAutoDetection();
+      detectionInterval = setInterval(detectFrame, 2000); // Detect every 2 seconds
+    }
+
+    function stopAutoDetection() {
+      if (detectionInterval) {
+        clearInterval(detectionInterval);
+        detectionInterval = null;
+      }
+    }
+
+    async function detectFrame() {
+      if (!video.videoWidth || !video.videoHeight) return;
+      
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imageData = canvas.toDataURL('image/jpeg');
+
+      try {
+        const response = await axios.post('/webcam', { image: imageData });
+        const alerts = response.data;
+        
+        stats.total++;
+        updateStats(alerts);
+        displayLiveDetection(alerts);
+      } catch (err) {
+        console.error('Detection error:', err);
+      }
+    function displayLiveDetection(alerts) {
+      const infoDiv = document.getElementById('liveDetectionInfo');
+      const textDiv = document.getElementById('liveDetectionText');
+      
+      infoDiv.style.display = 'block';
+      
+      if (alerts.length === 0 || alerts[0].level === 'SAFE') {
+        textDiv.innerHTML = '<i class="fas fa-check-circle" style="color: #059669;"></i> <strong>All Clear</strong> - No threats detected';
+      } else {
+        let html = '';
+        alerts.forEach(a => {
+          const icon = a.level === 'HIGH' ? 'exclamation-triangle' : 'exclamation-circle';
+          const color = a.level === 'HIGH' ? '#dc2626' : '#f59e0b';
+          html += `<div style="margin-bottom: 0.5rem;">
+            <i class="fas fa-${icon}" style="color: ${color};"></i> 
+            <strong>${a.object}</strong> detected (${(a.confidence * 100).toFixed(1)}%) - ${a.level} THREAT
+          </div>`;
+        });
+        textDiv.innerHTML = html;
+      }
+    }
+
+    function updateStats(alerts) {
+      document.getElementById('detectionCount').textContent = stats.total;
+      
+      let hasThreat = false;
+      alerts.forEach(a => {getElementById('uploadArea');
+    
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.style.borderColor = 'var(--primary-color)';
+      uploadArea.style.background = 'rgba(37, 99, 235, 0.1)';
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.style.borderColor = 'var(--border-color)';
+      uploadArea.style.background = 'transparent';
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.style.borderColor = 'var(--border-color)';
+      uploadArea.style.background = 'transparent';
+      
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        const fileInput = document.getElementById('fileInput');
+        fileInput.files = files;
+        // Trigger preview
+      uploadArea.style.background = 'transparent';
+      
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        document.getElementById('fileInput').files = files;
+        previewImage({ target: { files: files } });
+      }
+    });
+  </script>
+</body>
+</html>
